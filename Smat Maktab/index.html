@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Maktab — O‘qituvchi va Sun’iy Intellekt Platformasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 transition-colors duration-200 selection:bg-teal-600 selection:text-white">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed top-4 left-3 right-3 sm:left-auto sm:top-5 sm:right-5 z-[110] flex flex-col gap-2.5 sm:max-w-sm pointer-events-none"></div>
+
+  <!-- =========================================================
+       1. KIRISH VA RO'YXATDAN O'TISH OYNASI (AUTH GATE)
+       ========================================================= -->
+  <div id="auth-gate" class="fixed inset-0 z-[80] bg-gradient-to-br from-slate-100 via-white to-teal-50/40 dark:from-navy-950 dark:via-navy-900 dark:to-slate-900 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-4xl bg-white dark:bg-navy-900 rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden grid grid-cols-1 lg:grid-cols-12 my-auto animate-fade-up">
+
+      <!-- Left Branding Panel -->
+      <div class="lg:col-span-5 bg-navy-900 text-white p-5 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-teal-500/20 blur-2xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-4 sm:mb-8">
+            <div onclick="handleSecretLogoClick()" class="flex items-center gap-2.5 sm:gap-3 cursor-pointer select-none">
+              <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg">
+                <i class="fa-solid fa-layer-group text-white text-lg sm:text-xl"></i>
+              </div>
+              <div>
+                <div class="font-display font-extrabold text-base sm:text-lg tracking-tight leading-none">SMART</div>
+                <div class="font-display font-bold text-[11px] sm:text-xs tracking-widest text-teal-400 mt-1">MAKTAB</div>
+              </div>
+            </div>
+            <div class="bg-navy-800 px-3 py-1 rounded-full border border-slate-700 text-[11px] font-extrabold text-teal-300">
+              O‘zbekcha • UZB
+            </div>
+          </div>
+
+          <h1 class="font-display text-xl sm:text-3xl font-extrabold leading-tight">
+            Zamonaviy O‘qituvchi va Sun’iy Intellekt Platformasi
+          </h1>
+          <p class="text-slate-300 text-xs sm:text-sm mt-2 sm:mt-3 leading-relaxed">
+            e-maktab dars jadvallari, 5 daqiqalik aqlli eslatmalar, AI test generatori va ravon ovozli yordamchi bir joyda.
+          </p>
+        </div>
+
+        <div class="relative z-10 hidden sm:block space-y-3 mt-8">
+          <div class="p-3.5 rounded-2xl bg-navy-800/90 border border-slate-700 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-microphone-lines"></i>
+            </div>
+            <div class="text-xs text-slate-300">
+              <strong class="text-white block">Ovozli Smart AI Yordamchi</strong>
+              O‘zbek tilida ravon gapiradi va barcha buyruqlarni bajaradi.
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-navy-800/90 border border-slate-700 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div class="text-xs text-slate-300">
+              <strong class="text-white block">AES-256 Shifrlangan Himoya</strong>
+              Barcha ma’lumotlar maxfiy va himoyalangan.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Auth Forms -->
+      <div class="lg:col-span-7 p-5 sm:p-10 flex flex-col justify-center">
+        <!-- Auth Tab Switcher -->
+        <div class="flex p-1.5 rounded-2xl bg-slate-100 dark:bg-navy-800 mb-6 gap-1.5">
+          <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-navy-900 text-navy-900 dark:text-white shadow-sm transition">
+            Ro‘yxatdan o‘tish
+          </button>
+          <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 transition">
+            Tizimga kirish
+          </button>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <form id="form-register" onsubmit="handleTeacherRegister(event)" class="space-y-4">
+          <div class="flex items-center gap-4">
+            <label class="relative w-16 h-16 rounded-2xl bg-slate-100 dark:bg-navy-800 border-2 border-dashed border-teal-500 flex flex-col items-center justify-center cursor-pointer overflow-hidden shrink-0 group">
+              <img id="reg-avatar-preview" src="" alt="" class="hidden w-full h-full object-cover" />
+              <i id="reg-avatar-icon" class="fa-solid fa-camera text-teal-600 text-base"></i>
+              <input type="file" accept="image/*" class="hidden" onchange="previewRegAvatar(event)" />
+            </label>
+            <div class="flex-1">
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1">O‘qituvchi ism-sharifi *</label>
+              <input id="reg-name" type="text" required placeholder="Masalan: Karimova Nilufar" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:border-teal-600" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Maktab raqami *</label>
+              <input id="reg-school" type="text" required value="Andijon sh. 14-maktab" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:border-teal-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Asosiy fan *</label>
+              <input id="reg-subject" type="text" required value="Fizika va Matematika" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:border-teal-600" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Email yoki Login *</label>
+              <input id="reg-email" type="text" required placeholder="teacher@smartmaktab.uz" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:border-teal-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Parol *</label>
+              <input id="reg-password" type="password" required placeholder="••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:border-teal-600" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-lg shadow-teal-600/20 flex items-center justify-center gap-2 transition">
+            <span>Ro‘yxatdan o‘tish va Boshlash</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- LOGIN FORM -->
+        <form id="form-login" onsubmit="handleTeacherLogin(event)" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Email yoki Login</label>
+            <input id="login-email" type="text" required placeholder="teacher@smartmaktab.uz" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:border-teal-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Parol</label>
+            <input id="login-password" type="password" required placeholder="12345" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:border-teal-600" />
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <button type="submit" class="flex-1 py-3.5 px-5 rounded-2xl bg-navy-900 dark:bg-teal-600 hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition">
+              Tizimga kirish
+            </button>
+            <button type="button" onclick="quickDemoTeacherLogin()" class="py-3.5 px-4 rounded-2xl bg-teal-50 dark:bg-navy-800 text-teal-700 dark:text-teal-300 font-extrabold text-xs border border-teal-200 dark:border-slate-700 hover:bg-teal-100 transition">
+              1-klik Demo kirish
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. MAXFIY ADMIN PANEL KIRISH MODALI (YASHIRIN)
+       ========================================================= -->
+  <div id="secret-admin-modal" class="hidden fixed inset-0 z-[95] bg-navy-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-navy-900 text-white rounded-3xl border border-slate-700 shadow-2xl p-7 animate-fade-up">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-extrabold text-lg">Maxfiy Admin Kirish</h3>
+            <p class="text-xs text-slate-400">Direktor va tizim boshqaruvi</p>
+          </div>
+        </div>
+        <button onclick="closeSecretAdminOverlay()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="verifySecretAdminCredentials(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Admin Login</label>
+          <input id="admin-login-input" type="text" required placeholder="director@smartmaktab.uz" class="w-full px-4 py-3 rounded-xl bg-navy-800 border border-slate-700 text-white text-sm font-semibold focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Maxfiy Parol</label>
+          <input id="admin-pass-input" type="password" required placeholder="••••••••••••" class="w-full px-4 py-3 rounded-xl bg-navy-800 border border-slate-700 text-white text-sm font-semibold focus:outline-none focus:border-amber-400" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-teal-600 hover:opacity-95 text-navy-950 font-extrabold text-sm shadow-lg transition">
+          Admin Panelni Ochish
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       3. ALOHIDA ADMIN BOSHQARUV MARKAZI
+       ========================================================= -->
+  <div id="admin-control-center" class="hidden fixed inset-0 z-[90] bg-slate-100 dark:bg-navy-950 overflow-y-auto">
+    <div class="max-w-6xl mx-auto p-4 sm:p-8 space-y-6">
+      <div class="bg-navy-900 text-white rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500 text-navy-950 flex items-center justify-center text-xl font-extrabold">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h2 class="font-display font-extrabold text-xl">Smart Maktab — Admin Boshqaruv Markazi</h2>
+            <p class="text-xs text-slate-300">Dars jadvallari, o‘qituvchilar va tizim xavfsizligi nazorati</p>
+          </div>
+        </div>
+        <button onclick="exitAdminControlCenter()" class="px-5 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-2 transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Admin Paneldan Chiqish</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Add New Lesson Form -->
+        <div class="lg:col-span-5 bg-white dark:bg-navy-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="font-display font-extrabold text-lg mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-circle-plus text-teal-600"></i>
+            <span>Jadvalga Yangi Dars Qo‘shish</span>
+          </h3>
+          <form onsubmit="adminAddNewLesson(event)" class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Sinf (masalan: 10-A)</label>
+                <input id="adm-lesson-class" type="text" required placeholder="10-A" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Dars vaqti</label>
+                <input id="adm-lesson-time" type="text" required value="12:30" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Fan nomi</label>
+              <input id="adm-lesson-subject" type="text" required placeholder="Informatika va AT" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Dars mavzusi</label>
+              <input id="adm-lesson-topic" type="text" required placeholder="Sun’iy intellekt asoslari" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-md transition">
+              Darsni Saqlash va Jadvalga Chiqarish
+            </button>
+          </form>
+        </div>
+
+        <!-- Lessons & Teachers List -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-display font-extrabold text-lg mb-4">Mavjud Darslar Ro‘yxati</h3>
+            <div id="admin-lessons-table" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-display font-extrabold text-lg mb-3">Ro‘yxatdan O‘tgan O‘qituvchilar</h3>
+            <div id="admin-teachers-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       4. ASOSIY SMART MAKTAB ILOVASI (MAIN WORKSPACE)
+       ========================================================= -->
+  <div id="main-app-shell" class="hidden min-h-screen flex flex-col lg:flex-row pb-20 lg:pb-0">
+
+    <!-- DESKTOP SIDEBAR (Hidden on mobile/tablet, visible on lg+) -->
+    <aside class="hidden lg:flex w-72 bg-navy-900 text-white flex-col justify-between p-5 shrink-0 sticky top-0 h-screen">
+      <div>
+        <!-- Logo (6x secret trigger) -->
+        <div onclick="handleSecretLogoClick()" class="flex items-center justify-between px-2 py-2 mb-6 cursor-pointer select-none">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg">
+              <i class="fa-solid fa-layer-group text-white text-xl"></i>
+            </div>
+            <div>
+              <div class="font-display font-extrabold text-lg tracking-tight leading-none">SMART</div>
+              <div class="font-display font-bold text-xs tracking-widest text-teal-400 mt-1">MAKTAB</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-navy-800 border border-slate-700 text-[10px] font-extrabold text-teal-300">UZB</span>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="flex flex-col gap-2">
+          <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl bg-teal-600 text-white font-bold text-sm transition text-left">
+            <i class="fa-solid fa-house w-5 text-center"></i>
+            <span>Asosiy Panel</span>
+          </button>
+          <button onclick="switchTab('lessons')" id="nav-lessons" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-300 hover:bg-navy-800 font-semibold text-sm transition text-left">
+            <i class="fa-solid fa-book-open w-5 text-center"></i>
+            <span>Mening Darslarim</span>
+          </button>
+          <button onclick="switchTab('ai-test')" id="nav-ai-test" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-300 hover:bg-navy-800 font-semibold text-sm transition text-left">
+            <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i>
+            <span>AI Test Yaratish</span>
+          </button>
+          <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-300 hover:bg-navy-800 font-semibold text-sm transition text-left">
+            <i class="fa-solid fa-gamepad w-5 text-center"></i>
+            <span>Jonli Viktorina</span>
+          </button>
+          <button onclick="switchTab('students')" id="nav-students" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-300 hover:bg-navy-800 font-semibold text-sm transition text-left">
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+            <span>Natijalar Tahlili</span>
+          </button>
+          <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-2xl text-slate-300 hover:bg-navy-800 font-semibold text-sm transition text-left">
+            <i class="fa-solid fa-user-tie w-5 text-center"></i>
+            <span>O‘qituvchi Profili</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Quick Controls -->
+      <div class="mt-6 pt-5 border-t border-slate-800 space-y-3">
+        <button onclick="triggerFiveMinAlert()" class="w-full py-3 px-4 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-extrabold flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-bell animate-bounce"></i>
+          <span>5 daqiqalik dars eslatmasi</span>
+        </button>
+        <button onclick="logoutToAuthGate()" class="w-full py-2.5 px-4 rounded-2xl bg-navy-800 hover:bg-rose-600/20 hover:text-rose-300 text-slate-400 text-xs font-bold flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Tizimdan chiqish</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR (Visible on mobile/tablet < lg) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-navy-900/95 backdrop-blur-md border-t border-slate-800 px-1 py-1.5 flex items-center justify-around">
+      <button onclick="switchTab('dashboard')" id="mnav-dashboard" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-teal-400 font-extrabold text-[10px] gap-1 min-w-[54px]">
+        <i class="fa-solid fa-house text-base"></i>
+        <span>Asosiy</span>
+      </button>
+      <button onclick="switchTab('lessons')" id="mnav-lessons" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-400 font-semibold text-[10px] gap-1 min-w-[54px]">
+        <i class="fa-solid fa-book-open text-base"></i>
+        <span>Darslar</span>
+      </button>
+      <button onclick="switchTab('ai-test')" id="mnav-ai-test" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-400 font-semibold text-[10px] gap-1 min-w-[54px]">
+        <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
+        <span>AI Test</span>
+      </button>
+      <button onclick="switchTab('quiz')" id="mnav-quiz" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-400 font-semibold text-[10px] gap-1 min-w-[54px]">
+        <i class="fa-solid fa-gamepad text-base"></i>
+        <span>Viktorina</span>
+      </button>
+      <button onclick="switchTab('students')" id="mnav-students" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-400 font-semibold text-[10px] gap-1 min-w-[54px]">
+        <i class="fa-solid fa-chart-pie text-base"></i>
+        <span>Tahlil</span>
+      </button>
+      <button onclick="switchTab('profile')" id="mnav-profile" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-400 font-semibold text-[10px] gap-1 min-w-[54px]">
+        <i class="fa-solid fa-user-tie text-base"></i>
+        <span>Profil</span>
+      </button>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOP HEADER -->
+      <header class="bg-white dark:bg-navy-900 border-b border-slate-200 dark:border-slate-800 px-3.5 sm:px-8 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Mobile Logo (6x secret trigger) -->
+          <div onclick="handleSecretLogoClick()" class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow shrink-0 cursor-pointer">
+            <i class="fa-solid fa-layer-group text-white text-sm"></i>
+          </div>
+          <div onclick="switchTab('profile')" class="flex items-center gap-2.5 cursor-pointer group min-w-0">
+            <img id="header-avatar-img" src="https://ui-avatars.com/api/?name=O+qituvchi&background=0d9488&color=fff&bold=true" alt="Avatar" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl object-cover border-2 border-teal-500 shrink-0" />
+            <div class="min-w-0">
+              <div id="header-teacher-name" class="font-display font-extrabold text-xs sm:text-base group-hover:text-teal-600 transition truncate">O‘qituvchi</div>
+              <div id="header-school-info" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">14-maktab • Fizika</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <button onclick="toggleAiAssistantDrawer()" class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-navy-900 to-teal-700 hover:from-teal-700 hover:to-teal-600 text-white text-[11px] sm:text-xs font-extrabold flex items-center gap-1.5 sm:gap-2 shadow-md transition">
+            <span class="relative flex h-2 w-2 shrink-0">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
+            </span>
+            <i class="fa-solid fa-robot"></i>
+            <span class="hidden xs:inline sm:inline">Smart AI</span>
+            <span class="hidden md:inline">Yordamchi</span>
+          </button>
+
+          <button onclick="triggerFiveMinAlert()" title="5 daqiqalik eslatma" class="lg:hidden w-9 h-9 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 flex items-center justify-center transition">
+            <i class="fa-solid fa-bell text-xs"></i>
+          </button>
+
+          <button onclick="toggleDarkMode()" title="Kunduzgi / Tungi rejim" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100 dark:bg-navy-800 hover:bg-teal-50 dark:hover:bg-slate-700 text-slate-800 dark:text-amber-300 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition">
+            <i id="theme-icon" class="fa-solid fa-moon text-xs sm:text-sm"></i>
+          </button>
+
+          <button onclick="logoutToAuthGate()" title="Tizimdan chiqish" class="lg:hidden w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 text-rose-500 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition">
+            <i class="fa-solid fa-right-from-bracket text-xs"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- DYNAMIC PAGES -->
+      <main class="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-5 sm:space-y-6">
+
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard" class="tab-section space-y-5 sm:space-y-6 animate-fade-up">
+          <!-- AI Welcome Banner -->
+          <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-teal-800 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-5">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-[11px] sm:text-xs font-bold">
+                <i class="fa-solid fa-sparkles"></i>
+                <span>e-maktab bilan sinxronlangan • O‘zbek tili</span>
+              </div>
+              <h2 id="ai-greeting-headline" class="font-display text-lg sm:text-2xl font-extrabold leading-snug">Assalomu alaykum! Smart Maktabga xush kelibsiz!</h2>
+              <p id="ai-greeting-subtext" class="text-slate-300 text-xs sm:text-sm max-w-2xl">
+                Smart AI tugmasini bosing va istalgan buyruq bering: «Algebra bo‘yicha 20 ta test tuz», «8-B darsini och», «Tungi rejim» yoki «Admin panelga kir».
+              </p>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full md:w-auto shrink-0">
+              <button onclick="startVoiceRecognition()" class="flex-1 sm:flex-initial justify-center px-4 py-3 rounded-2xl bg-teal-500 hover:bg-teal-400 text-navy-950 font-extrabold text-xs flex items-center gap-2 shadow-lg transition">
+                <i class="fa-solid fa-microphone"></i>
+                <span>Ovozli buyruq</span>
+              </button>
+              <button onclick="toggleAiAssistantDrawer(true)" class="flex-1 sm:flex-initial justify-center px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 transition">
+                Suhbatni ochish
+              </button>
+            </div>
+          </div>
+
+          <!-- Top KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl sm:rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-500 uppercase">Keyingi darsgacha</span>
+                <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clock"></i></span>
+              </div>
+              <div class="my-3">
+                <div id="countdown-display" class="font-display font-extrabold text-3xl text-navy-900 dark:text-white">04:59</div>
+                <div class="text-xs text-slate-500 font-semibold mt-1">8-B sinf • Fizika (Nyuton qonunlari)</div>
+              </div>
+              <button onclick="triggerFiveMinAlert()" class="w-full py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-extrabold transition">
+                Qo‘ng‘iroq eslatmasini sinash
+              </button>
+            </div>
+
+            <div class="bg-white dark:bg-navy-900 rounded-2xl sm:rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-500 uppercase">O‘zlashtirish ko‘rsatkichi</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></span>
+              </div>
+              <div class="my-3">
+                <div class="font-display font-extrabold text-3xl text-emerald-600">88.4%</div>
+                <div class="text-xs text-slate-500 font-semibold mt-1">O‘tgan haftaga nisbatan +4.2% o‘sish</div>
+              </div>
+              <button onclick="switchTab('students')" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition">
+                Batafsil tahlilni ko‘rish
+              </button>
+            </div>
+
+            <div class="bg-white dark:bg-navy-900 rounded-2xl sm:rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-500 uppercase">AI Test va Viktorina</span>
+                <span class="w-9 h-9 rounded-xl bg-teal-500/15 text-teal-600 flex items-center justify-center"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+              </div>
+              <div class="my-3">
+                <div class="font-display font-extrabold text-2xl text-navy-900 dark:text-white">20 ta tezkor savol</div>
+                <div class="text-xs text-slate-500 font-semibold mt-1">Har bir javob uchun ilmiy tushuntirish bilan</div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="switchTab('ai-test')" class="flex-1 py-2.5 px-3 rounded-xl bg-navy-900 dark:bg-teal-600 text-white text-xs font-extrabold hover:opacity-90 transition">
+                  Test tuzish
+                </button>
+                <button onclick="switchTab('quiz')" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs font-extrabold hover:bg-slate-200 transition">
+                  Viktorina
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Today's Schedule -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-extrabold text-lg">Bugungi e-maktab Dars Jadvali</h3>
+              <button onclick="switchTab('lessons')" class="text-xs font-extrabold text-teal-600 hover:underline">Barcha materiallar →</button>
+            </div>
+            <div id="dashboard-schedule-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: MY LESSONS & INTERACTIVE VIDEO / PDF PLAYER -->
+        <section id="tab-lessons" class="hidden tab-section space-y-6 animate-fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display font-extrabold text-2xl">Mening Darslarim va Video Laboratoriya</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Interaktiv simulyatsiya videolari hamda o‘zingiz yuklagan MP4/PDF qo‘llanmalar</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <label class="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold cursor-pointer flex items-center gap-2 shadow-sm transition">
+                <i class="fa-solid fa-video"></i>
+                <span>Video yuklash (.mp4)</span>
+                <input type="file" accept="video/*" class="hidden" onchange="handleLocalMediaUpload(event, 'video')" />
+              </label>
+              <label class="px-4 py-2.5 rounded-2xl bg-navy-900 dark:bg-navy-800 hover:opacity-90 text-white text-xs font-extrabold cursor-pointer flex items-center gap-2 border border-slate-700 transition">
+                <i class="fa-solid fa-file-pdf text-rose-400"></i>
+                <span>PDF qo‘llanma yuklash</span>
+                <input type="file" accept=".pdf" class="hidden" onchange="handleLocalMediaUpload(event, 'pdf')" />
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Player Box -->
+            <div class="lg:col-span-8 bg-white dark:bg-navy-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span id="player-badge" class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 text-xs font-extrabold">8-B • Fizika</span>
+                  <h3 id="player-title" class="font-display font-extrabold text-lg mt-1">Nyutonning 1-qonuni va Inersiya hodisasi</h3>
+                </div>
+                <button onclick="switchTab('quiz')" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-extrabold hover:bg-teal-700 transition">
+                  Mavzu bo‘yicha test
+                </button>
+              </div>
+
+              <!-- Canvas / Local Video / PDF Container -->
+              <div class="relative w-full aspect-video rounded-2xl bg-navy-950 overflow-hidden border border-slate-800 flex items-center justify-center">
+                <canvas id="lesson-sim-canvas" class="w-full h-full block"></canvas>
+                <video id="local-video-player" controls class="hidden w-full h-full object-contain bg-black"></video>
+                <iframe id="local-pdf-viewer" class="hidden w-full h-full bg-white" title="PDF Viewer"></iframe>
+              </div>
+            </div>
+
+            <!-- Lesson List -->
+            <div class="lg:col-span-4 bg-white dark:bg-navy-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+              <h4 class="font-display font-extrabold text-base">Dars Materiallari Ro‘yxati</h4>
+              <div id="lessons-materials-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: AI TEST GENERATOR -->
+        <section id="tab-ai-test" class="hidden tab-section space-y-6 animate-fade-up">
+          <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h2 class="font-display font-extrabold text-2xl">AI Yordamida 20 Talik Test Yaratish</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Istalgan dars mavzusini kiriting yoki kompyuterdan <strong>.txt, .pdf, .docx</strong> fayl yuklang — tizim matnni tahlil qilib 20 ta savol va tushuntirish yaratadi.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+              <!-- Topic Input -->
+              <div class="p-5 rounded-2xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 space-y-4">
+                <label class="block text-xs font-extrabold uppercase text-teal-600">1-usul: Mavzu nomi bo‘yicha</label>
+                <input id="ai-topic-input" type="text" placeholder="Masalan: Kvant fizikasi, O‘zbekiston tarixi, Kvadrat tenglamalar..." class="w-full px-4 py-3 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:border-teal-600" />
+                <button onclick="generateTwentyQuestionsFromTopic()" class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <span>20 ta savol yaratish va Viktorinani boshlash</span>
+                </button>
+              </div>
+
+              <!-- Real File Upload -->
+              <div class="p-5 rounded-2xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 space-y-4">
+                <label class="block text-xs font-extrabold uppercase text-amber-600">2-usul: Hujjat matnidan (TXT / PDF / DOCX)</label>
+                <label class="flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 hover:border-teal-500 cursor-pointer bg-white dark:bg-navy-900 transition">
+                  <i class="fa-solid fa-file-arrow-up text-2xl text-teal-600 mb-2"></i>
+                  <span id="uploaded-doc-status" class="text-xs font-bold text-center">Faylni tanlash uchun bosing (.txt, .pdf, .docx)</span>
+                  <input type="file" accept=".txt,.pdf,.doc,.docx" class="hidden" onchange="handleTestDocumentUpload(event)" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Preview Generated Questions -->
+            <div class="mt-6">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-extrabold text-base">Tayyorlangan 20 ta savol ro‘yxati:</h3>
+                <button onclick="switchTab('quiz')" class="px-4 py-2 rounded-xl bg-navy-900 dark:bg-teal-600 text-white text-xs font-extrabold">
+                  Viktorina rejimida ochish →
+                </button>
+              </div>
+              <div id="ai-generated-preview-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: 20-QUESTION INTERACTIVE QUIZ -->
+        <section id="tab-quiz" class="hidden tab-section space-y-6 animate-fade-up">
+          <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+              <div>
+                <span class="text-xs font-extrabold text-teal-600 uppercase">Jonli Interaktiv Viktorina</span>
+                <h2 id="quiz-topic-heading" class="font-display font-extrabold text-xl mt-0.5">Fizika: Nyuton qonunlari (20 ta savol)</h2>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="px-4 py-2 rounded-2xl bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 font-extrabold text-sm">
+                  Ball: <span id="quiz-score-badge">0</span> / 20
+                </div>
+                <button onclick="restartQuiz()" class="px-4 py-2 rounded-2xl bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 text-xs font-extrabold transition">
+                  Qayta boshlash
+                </button>
+              </div>
+            </div>
+
+            <!-- 1-20 Navigation Pills -->
+            <div id="quiz-number-pills" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Question Card -->
+            <div id="quiz-active-card" class="space-y-4">
+              <div class="text-lg sm:text-xl font-display font-extrabold" id="quiz-question-text">1. Savol yuklanmoqda...</div>
+              <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+              <!-- Explanation Box -->
+              <div id="quiz-explanation-box" class="hidden p-4 rounded-2xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 text-sm">
+                <strong class="text-teal-700 dark:text-teal-300 block mb-1"><i class="fa-solid fa-lightbulb"></i> Ilmiy tushuntirish:</strong>
+                <span id="quiz-explanation-text"></span>
+              </div>
+
+              <!-- Next / Prev Controls -->
+              <div class="flex items-center justify-between pt-3">
+                <button onclick="prevQuizQuestion()" class="px-5 py-2.5 rounded-2xl bg-slate-100 dark:bg-navy-800 text-xs font-extrabold hover:bg-slate-200 transition">
+                  ← Oldingi savol
+                </button>
+                <button onclick="nextQuizQuestion()" class="px-6 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-md transition">
+                  Keyingi savol →
+                </button>
+              </div>
+            </div>
+
+            <!-- Quiz Finished Summary -->
+            <div id="quiz-result-summary" class="hidden text-center py-8 space-y-4">
+              <div class="w-20 h-20 rounded-full bg-teal-100 text-teal-600 flex items-center justify-center text-3xl mx-auto">
+                <i class="fa-solid fa-trophy"></i>
+              </div>
+              <h3 class="font-display font-extrabold text-2xl">Viktorina yakunlandi!</h3>
+              <p id="quiz-final-score-text" class="text-base font-bold text-slate-600 dark:text-slate-300"></p>
+              <button onclick="restartQuiz()" class="px-6 py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-sm">
+                Yana o‘tkazish
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: STUDENTS ANALYTICS -->
+        <section id="tab-students" class="hidden tab-section space-y-6 animate-fade-up">
+          <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <div>
+              <h2 class="font-display font-extrabold text-2xl">Sinflar Kesimida O‘zlashtirish Diagrammalari</h2>
+              <p class="text-xs text-slate-500">Har bir sinfning haftalik test va faollik ko‘rsatkichlari</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div class="p-5 rounded-2xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 space-y-3">
+                <div class="flex justify-between font-extrabold text-sm">
+                  <span>7-A sinf (Matematika)</span>
+                  <span class="text-teal-600">84%</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full bg-teal-500 rounded-full" style="width: 84%"></div>
+                </div>
+                <p class="text-xs text-slate-500">28 nafar o‘quvchidan 25 nafari a’lo natija ko‘rsatdi.</p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 space-y-3">
+                <div class="flex justify-between font-extrabold text-sm">
+                  <span>8-B sinf (Fizika)</span>
+                  <span class="text-emerald-600">92%</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: 92%"></div>
+                </div>
+                <p class="text-xs text-slate-500">Eng yuqori faollik va viktorina g‘olibi sinf.</p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 space-y-3">
+                <div class="flex justify-between font-extrabold text-sm">
+                  <span>9-C sinf (Algebra)</span>
+                  <span class="text-amber-500">79%</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full bg-amber-500 rounded-full" style="width: 79%"></div>
+                </div>
+                <p class="text-xs text-slate-500">Qo‘shimcha AI mashq testlari tavsiya etiladi.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: TEACHER PROFILE -->
+        <section id="tab-profile" class="hidden tab-section space-y-6 animate-fade-up">
+          <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm max-w-3xl">
+            <h2 class="font-display font-extrabold text-2xl mb-6">O‘qituvchi Shaxsiy Profili</h2>
+            <form onsubmit="saveTeacherProfile(event)" class="space-y-4">
+              <div class="flex items-center gap-4">
+                <img id="profile-page-avatar" src="https://ui-avatars.com/api/?name=O+qituvchi&background=0d9488&color=fff&bold=true" alt="Avatar" class="w-20 h-20 rounded-3xl object-cover border-2 border-teal-500" />
+                <label class="px-4 py-2.5 rounded-xl bg-teal-50 dark:bg-navy-800 text-teal-700 dark:text-teal-300 text-xs font-extrabold cursor-pointer border border-teal-200 dark:border-slate-700">
+                  Rasmni almashtirish
+                  <input type="file" accept="image/*" class="hidden" onchange="updateProfilePhoto(event)" />
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Ism-sharif</label>
+                  <input id="prof-name" type="text" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Maktab</label>
+                  <input id="prof-school" type="text" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Mutaxassislik fani</label>
+                  <input id="prof-subject" type="text" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Malaka toifasi</label>
+                  <input id="prof-category" type="text" value="Oliy toifali o‘qituvchi" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+                </div>
+              </div>
+
+              <button type="submit" class="px-6 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-md transition">
+                O‘zgarishlarni saqlash
+              </button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       5. SMART AI OVOZLI VA MATNLI YORDAMCHI OYNASI (DRAWER)
+       ========================================================= -->
+  <div id="ai-assistant-drawer" class="hidden fixed inset-x-2.5 bottom-20 sm:inset-x-auto sm:bottom-5 sm:right-5 z-[75] sm:w-full sm:max-w-md bg-navy-900 text-white rounded-3xl border border-slate-700 shadow-2xl overflow-hidden flex flex-col animate-fade-up">
+    <!-- Drawer Header -->
+    <div class="p-3.5 sm:p-4 bg-gradient-to-r from-navy-950 to-teal-900 border-b border-slate-800 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-teal-500 text-navy-950 flex items-center justify-center text-base sm:text-lg font-extrabold shrink-0">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-display font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+            <span class="truncate">Smart AI Yordamchi</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          </div>
+          <div id="voice-status-text" class="text-[10px] sm:text-[11px] text-teal-300 font-semibold truncate">Ravon ovoz bilan gapirishga tayyor</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="continuous-voice-btn" onclick="toggleContinuousVoiceMode()" title="Jonli ovozli suhbat rejimi" class="px-2 sm:px-2.5 h-8 sm:h-9 rounded-xl bg-teal-600/30 hover:bg-teal-600/50 border border-teal-500/40 text-teal-200 text-[10px] sm:text-[11px] font-extrabold flex items-center gap-1 sm:gap-1.5 transition">
+          <i class="fa-solid fa-headset"></i>
+          <span id="continuous-voice-label">Jonli: O‘chiq</span>
+        </button>
+        <button id="ai-mute-btn" onclick="toggleAiVoiceMute()" title="AI ovozini yoqish/o‘chirish" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-navy-800 hover:bg-slate-700 text-amber-300 flex items-center justify-center transition">
+          <i class="fa-solid fa-volume-high text-xs"></i>
+        </button>
+        <button onclick="toggleAiAssistantDrawer(false)" title="Oynani yopish va chatni tozalash" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-navy-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Prominent Voice Talk Banner inside Chat -->
+    <div class="px-3.5 sm:px-4 py-2 bg-navy-950/90 border-b border-slate-800 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-[11px] text-slate-300 min-w-0">
+        <span id="voice-wave-dot" class="w-2.5 h-2.5 rounded-full bg-teal-400 shrink-0"></span>
+        <span id="voice-live-caption" class="truncate">Ovozli chat tayyor — mikrofonni bosing</span>
+      </div>
+      <button id="voice-chat-main-btn" type="button" onclick="toggleVoiceChatListening()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-extrabold flex items-center gap-1.5 shadow transition shrink-0">
+        <i class="fa-solid fa-microphone"></i>
+        <span id="voice-chat-btn-text">Gapirish</span>
+      </button>
+    </div>
+
+    <!-- Chat Messages (Cleared automatically upon closing) -->
+    <div id="ai-chat-messages" class="p-3.5 sm:p-4 space-y-3 h-52 sm:h-64 overflow-y-auto text-xs bg-navy-900">
+      <div id="ai-initial-bubble" class="p-3 rounded-2xl bg-navy-800 border border-slate-700 text-slate-200 leading-relaxed">
+        <strong class="text-teal-300">Smart AI:</strong> Assalomu alaykum! Men o‘zbek tilida tutilmasdan ravon gapiraman va Smart Maktab ichidagi barcha ishlarni 1 sekundda bajaraman.
+      </div>
+    </div>
+
+    <!-- Quick Action Chips -->
+    <div class="px-3 py-2 bg-navy-950/70 border-t border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar">
+      <button onclick="toggleContinuousVoiceMode(true)" class="px-3 py-1.5 rounded-full bg-emerald-600/30 border border-emerald-400/50 text-emerald-200 text-[11px] font-extrabold whitespace-nowrap hover:bg-emerald-600/50 transition">🎙️ Jonli suhbat</button>
+      <button onclick="handleSmartAiCommand('Salom, ahvollaring qalay? Bugungi darsga qanday tayyorgarlik ko‘ramiz?')" class="px-3 py-1.5 rounded-full bg-teal-600/25 border border-teal-500/40 text-teal-300 text-[11px] font-bold whitespace-nowrap hover:bg-teal-600/40 transition">Salomlashish</button>
+      <button onclick="handleSmartAiCommand('Viktorinani boshla')" class="px-3 py-1.5 rounded-full bg-navy-800 border border-slate-700 text-slate-300 text-[11px] font-bold whitespace-nowrap hover:border-teal-500 transition">Viktorinani boshla</button>
+      <button onclick="handleSmartAiCommand('Algebra bo‘yicha 20 ta test tuz')" class="px-3 py-1.5 rounded-full bg-navy-800 border border-slate-700 text-slate-300 text-[11px] font-bold whitespace-nowrap hover:border-teal-500 transition">20 ta test tuz</button>
+      <button onclick="handleSmartAiCommand('8-B darsini och')" class="px-3 py-1.5 rounded-full bg-navy-800 border border-slate-700 text-slate-300 text-[11px] font-bold whitespace-nowrap hover:border-teal-500 transition">8-B darsi</button>
+    </div>
+
+    <!-- Voice & Text Input Bar -->
+    <form onsubmit="submitAiChatForm(event)" class="p-2.5 sm:p-3 bg-navy-950 border-t border-slate-800 flex items-center gap-2">
+      <button id="mic-pulse-btn" type="button" onclick="toggleVoiceChatListening()" title="Ovoz bilan gapirish" class="w-10 h-10 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white flex items-center justify-center shrink-0 transition">
+        <i class="fa-solid fa-microphone"></i>
+      </button>
+      <input id="ai-chat-input" type="text" placeholder="Yozing yoki gapiring..." class="flex-1 min-w-0 px-3 sm:px-3.5 py-2.5 rounded-2xl bg-navy-800 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:border-teal-500" />
+      <button type="submit" class="w-10 h-10 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white flex items-center justify-center shrink-0 transition">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT ENGINE (ONLY UZBEK, <1S AI, PREEMPTIVE INTERRUPT)
+       ========================================================= -->
+  <script src="js/state.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/timer.js"></script>
+</body>
+</html>
